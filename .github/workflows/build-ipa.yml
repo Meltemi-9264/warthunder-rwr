@@ -10,14 +10,25 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
 
-      - name: Probe
-        run: echo "ubuntu runner works on $(uname -n)"
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild -project RWRIOS.xcodeproj -scheme RWRIOS -configuration Release \
+            -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/RWR.app out/Payload/
+          cd out && zip -qr ../RWR-unsigned.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
           name: RWR-unsigned-ipa
-          path: README-ios.md
+          path: RWR-unsigned.ipa
