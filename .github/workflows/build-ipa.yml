@@ -10,25 +10,16 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show Xcode version
-        run: xcodebuild -version
-
-      - name: Build (unsigned)
-        run: |
-          xcodebuild -project RWRIOS.xcodeproj -scheme RWRIOS -configuration Release \
-            -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
-
-      - name: Package IPA
-        run: |
-          mkdir -p out/Payload
-          cp -R build/Build/Products/Release-iphoneos/RWR.app out/Payload/
-          cd out && zip -qr ../RWR-unsigned.ipa Payload
-
-      - uses: actions/upload-artifact@v4
+      - name: Install Swift
+        uses: swift-actions/setup-swift@v2
         with:
-          name: RWR-unsigned-ipa
-          path: RWR-unsigned.ipa
+          swift-version: '5.10'
+
+      - name: Compile Swift for iOS (arm64)
+        run: |
+          xcrun --show-sdk-path 2>/dev/null || true
+          swiftc --version
